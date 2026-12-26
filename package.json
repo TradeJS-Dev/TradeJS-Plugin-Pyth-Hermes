@@ -1,6 +1,6 @@
 {
   "name": "@tradejs/plugin-pyth-hermes",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Observe Pyth BTC/USD prices and confidence intervals in TradeJS with publication and receipt times.",
   "type": "module",
   "packageManager": "yarn@4.13.0",
