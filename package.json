@@ -1,0 +1,94 @@
+{
+  "name": "@tradejs/plugin-pyth-hermes",
+  "version": "0.1.0",
+  "description": "Observe Pyth BTC/USD prices and confidence intervals in TradeJS with publication and receipt times.",
+  "type": "module",
+  "packageManager": "yarn@4.13.0",
+  "engines": {
+    "node": "24.x"
+  },
+  "keywords": [
+    "tradejs",
+    "pyth-hermes",
+    "typescript",
+    "market-data"
+  ],
+  "homepage": "https://tradejs.dev/marketplace/pyth-hermes",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TradeJS-Dev/TradeJS-Plugin-Pyth-Hermes.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TradeJS-Dev/TradeJS-Plugin-Pyth-Hermes/issues"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.ru.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "sideEffects": false,
+  "dependencies": {
+    "@pythnetwork/hermes-client": "3.1.0",
+    "axios": "^1.13.5"
+  },
+  "peerDependencies": {
+    "@tradejs/core": "^3.1.31-beta.365",
+    "@tradejs/types": "^3.1.31-beta.365"
+  },
+  "devDependencies": {
+    "@tradejs/core": "^3.1.31-beta.365",
+    "@tradejs/types": "^3.1.31-beta.365",
+    "@types/node": "^24",
+    "prettier": "^3.6.2",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.2"
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --target node24 --dts --clean",
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "prepack": "yarn build",
+    "prettify": "prettier --write .",
+    "format:check": "prettier --check .",
+    "checks": "yarn format:check && yarn typecheck && yarn build && yarn test"
+  },
+  "license": "MIT",
+  "author": "aleksnick (https://github.com/aleksnick)",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "prettier": {
+    "singleQuote": true
+  },
+  "tradejsMarketplace": {
+    "name": "Pyth Hermes",
+    "kind": "dataProviders",
+    "summary": {
+      "en": "Observe Pyth BTC/USD prices and confidence intervals in TradeJS with publication and receipt times.",
+      "ru": "Показывает цену BTC в долларах и доверительный интервал Pyth с учётом времени публикации и получения данных."
+    },
+    "detail": {
+      "en": "The read-only pyth-hermes.btcUsd dataset records the latest BTC/USD tick. A price published at second 10 and received at second 13 stays hidden at second 12. Observations older than 60 seconds are stale. Use a TradeJS build with dataProviders, tested on 3.1.31-beta.365 and later in the same beta line.",
+      "ru": "Набор pyth-hermes.btcUsd хранит последнее наблюдение BTC/USD. Цена, опубликованная на 10-й секунде и полученная на 13-й, ещё недоступна на 12-й. Через 60 секунд после публикации цена устаревает. Нужен TradeJS с поддержкой dataProviders, начиная с 3.1.31-beta.365."
+    },
+    "instructions": {
+      "en": "This offline example checks a delayed observation. For live reads set TRADEJS_DATA_PYTH_API_KEY on the server. Use the Pyth account menu under API keys → New API key. The helper fetchLatest() uses the Hermes client. In TradeJS use data:sync with subject global, dataset pyth-hermes.btcUsd and a current time range.",
+      "ru": "Пример проверяет задержку без сети. Для запроса цен задайте на сервере TRADEJS_DATA_PYTH_API_KEY. В меню аккаунта Pyth выберите API keys → New API key. Функция fetchLatest() использует клиент Hermes. Для TradeJS используйте data:sync с параметрами --subjects global --dataset pyth-hermes.btcUsd и текущим интервалом времени."
+    },
+    "example": "node --input-type=module <<'JS'\nimport { priceAt } from '@tradejs/plugin-pyth-hermes';\nconst tick = { publishedAt: 10000, receivedAt: 13000, priceUsd: 50000, confidenceUsd: 2 };\nconsole.log(priceAt([tick], 12000)); // null\nconsole.log(priceAt([tick], 13000)?.priceUsd); // 50000\nJS",
+    "limit": {
+      "en": "The quote unit is USD. The source supplies a snapshot only, with no historical backfill or order placement. A Pyth API key with feed access is required for network requests.",
+      "ru": "Единица котировки — USD. Источник возвращает только текущий снимок. Загрузка истории и отправка заявок не поддерживаются. Для сетевых запросов нужен ключ API Pyth с правом чтения потока."
+    }
+  }
+}
